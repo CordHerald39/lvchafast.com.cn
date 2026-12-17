@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>常见问题 - 套餐、设备、流量、退款与技术支持</title>
+<meta name="description" content="绿茶加速器常见问题：体验规则、设备上限、流量超出后的降速、套餐选择、iOS 分发方式、路由器支持、协议类型、发票与退款流程，共 16 个高频问题逐条作答。">
+<meta name="keywords" content="加速器常见问题,套餐咨询,流量限制,设备上限,退款,发票,iOS 安装">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/faq/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="常见问题 - 套餐、设备、流量、退款与技术支持">
+<meta property="og:description" content="绿茶加速器常见问题：体验规则、设备上限、流量超出后的降速、套餐选择、iOS 分发方式、路由器支持、协议类型、发票与退款流程，共 16 个高频问题逐条作答。">
+<meta property="og:url" content="https://lvchafast.com.cn/faq/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="常见问题 - 套餐、设备、流量、退款与技术支持">
+<meta name="twitter:description" content="绿茶加速器常见问题：体验规则、设备上限、流量超出后的降速、套餐选择、iOS 分发方式、路由器支持、协议类型、发票与退款流程，共 16 个高频问题逐条作答。">
+<link rel="icon" href="./../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../assets/icon-192.png">
+<link rel="manifest" href="./../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../sitemap.xml">
+<link rel="preload" as="style" href="./../assets/css/style.css">
+<link rel="stylesheet" href="./../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "常见问题", "item": "https://lvchafast.com.cn/faq/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "注册后多久能用？", "acceptedAnswer": {"@type": "Answer", "text": "账号注册即开通，5 天体验和 3 GB 流量在注册完成的那一秒到账，不需要等审核。体验期内可以用全部 12 条线路，唯一限制是流量用完就停，不会转成付费。"}}, {"@type": "Question", "name": "一台账号能同时登几台设备？", "acceptedAnswer": {"@type": "Answer", "text": "轻享版 2 台、标准版 6 台、多设备版 18 台，算的是同一时刻在跑的设备数。判定有 90 秒缓冲，切换设备不会误判。超限不会踢人，只拒绝新连接。"}}, {"@type": "Question", "name": "流量用完了是断网还是降速？", "acceptedAnswer": {"@type": "Answer", "text": "降速。轻享版降到 8 Mbps，标准版 20 Mbps，多设备版 30 Mbps，下个月 1 日零点自动恢复。降速状态下网页、聊天、语音通话都能正常用。"}}, {"@type": "Question", "name": "iOS 怎么装？没有 TestFlight 名额怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "iOS 只能用 TestFlight 分发，名额按批次放出，每批 300 个。没抢到就在账号后台点「候补排队」，有名额空出会按排队顺序发邀请。安卓和 Windows 不受影响。"}}, {"@type": "Question", "name": "连接显示成功，但网页打不开？", "acceptedAnswer": {"@type": "Answer", "text": "先看 DNS。Windows 上最常见的坑是客户端把 DNS 改成了 8.8.8.8，而你的网络对 53 端口做了劫持。把客户端设置里的 DNS 改成「使用系统 DNS」再试；还不行就把 MTU 从 1500 降到 1400。"}}, {"@type": "Question", "name": "晚高峰特别卡，白天正常，是你们的问题吗？", "acceptedAnswer": {"@type": "Answer", "text": "不一定。白天正常晚上卡，多半在本地出口：光猫会话表打满、路由器 NAT 负载过高、小区宽带上联拥塞都会这样。判断方法写在晚高峰排查笔记里，先自查再报修能省一轮来回。"}}, {"@type": "Question", "name": "能用来玩外服游戏吗？", "acceptedAnswer": {"@type": "Answer", "text": "能，但要锁线路。游戏对丢包比对延迟更敏感，自动切路会在关键时刻断开几秒。建议在客户端里把游戏进程单独绑到 US-1 或 JP-2，并开启 UDP 转发，其他流量照常走自动。"}}, {"@type": "Question", "name": "为什么有时候香港比东京还慢？", "acceptedAnswer": {"@type": "Answer", "text": "看运营商。电信走香港 CN2 通常 20 出头，移动走 CMI 也快，但联通到香港部分机房要绕广州交汇，高峰期能到 60 ms 以上。这种情况用 HK-1（CMI）比 HK-4（CN2）好。"}}, {"@type": "Question", "name": "支持哪些客户端？能用 Clash 吗？", "acceptedAnswer": {"@type": "Answer", "text": "我们提供自研客户端（Windows / macOS / Android / iOS / 路由器），同时输出标准的 Clash、sing-box 与 Surge 订阅。你可以用任何兼容客户端导入，只是自动切路这种功能只有自研客户端有。"}}, {"@type": "Question", "name": "订阅链接泄露了怎么办？", "acceptedAnswer": {"@type": "Answer", "text": "后台点一次「重置订阅」即可，旧链接立刻失效，新链接重新分发到各设备。重置不影响已购买的时长和流量。建议不要把自己的订阅链接贴到公开群或论坛里。"}}, {"@type": "Question", "name": "能开企业发票吗？", "acceptedAnswer": {"@type": "Answer", "text": "能。后台提交抬头与税号，项目为「信息技术服务费」，工作日 24 小时内开出电子普票。个人抬头不需要额外材料，专票目前不支持。"}}, {"@type": "Question", "name": "退款流程是什么？", "acceptedAnswer": {"@type": "Answer", "text": "购买后 72 小时内且流量使用不超过 2 GB，全额退。超出条件的按剩余天数折算，扣 15% 手续费。退款在原支付渠道原路退回，3 到 7 个工作日到账。"}}, {"@type": "Question", "name": "路由器上装要注意什么？", "acceptedAnswer": {"@type": "Answer", "text": "内存小于 128 MB 的路由不建议装，开了分流规则会频繁 OOM。装之前备份配置，MTU 设成 1400 而不是默认的 1500，DNS 劫持交给插件统一处理，别在 dnsmasq 里再写一遍。"}}, {"@type": "Question", "name": "有独立 IP 吗？", "acceptedAnswer": {"@type": "Answer", "text": "多设备版可以按月加购独立 IP，落地在新加坡和洛杉矶。加购前建议先用共享线路确认你的业务对 IP 类型有没有要求，有些平台对机房 IP 一律风控，换了独立 IP 也一样。"}}, {"@type": "Question", "name": "能看 Netflix、Disney+ 吗？", "acceptedAnswer": {"@type": "Answer", "text": "香港和新加坡线路有部分原生地址，能不能解锁取决于平台当天的风控策略，我们不承诺。买了会员却看不了的投诉我们处理过不少，比较稳的做法是先体验五天，自己测一下常看的平台。"}}, {"@type": "Question", "name": "你们会记录我访问了什么网站吗？", "acceptedAnswer": {"@type": "Answer", "text": "不记录访问目标。留存的是连接元数据：账号、入口、落地、连接起止时间、上下行字节数，保留 90 天，用于排查故障和计费核对。具体条款写在隐私说明里。"}}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../">首页</a><a href="./../download/">客户端下载</a><a href="./../pricing/">套餐资费</a><a href="./../lines/">线路与节点</a><a href="./../guide/">配置教程</a><a href="./../articles/">使用笔记</a><a href="./../status/">线路监测</a><a href="./../faq/" aria-current="page">常见问题</a><a href="./../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../">首页</a><em>/</em><span>常见问题</span></nav>
+    <h1>常见问题</h1>
+    <p class="lead">这些问题按提问频次排序，前面的被问得最多。答案里提到的规则都可以在服务条款里找到对应条款。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div style="max-width:840px">
+<details class="qa"><summary>注册后多久能用？</summary><div class="ans"><p>账号注册即开通，5 天体验和 3 GB 流量在注册完成的那一秒到账，不需要等审核。体验期内可以用全部 12 条线路，唯一限制是流量用完就停，不会转成付费。</p></div></details>
+<details class="qa"><summary>一台账号能同时登几台设备？</summary><div class="ans"><p>轻享版 2 台、标准版 6 台、多设备版 18 台，算的是同一时刻在跑的设备数。判定有 90 秒缓冲，切换设备不会误判。超限不会踢人，只拒绝新连接。</p></div></details>
+<details class="qa"><summary>流量用完了是断网还是降速？</summary><div class="ans"><p>降速。轻享版降到 8 Mbps，标准版 20 Mbps，多设备版 30 Mbps，下个月 1 日零点自动恢复。降速状态下网页、聊天、语音通话都能正常用。</p></div></details>
+<details class="qa"><summary>iOS 怎么装？没有 TestFlight 名额怎么办？</summary><div class="ans"><p>iOS 只能用 TestFlight 分发，名额按批次放出，每批 300 个。没抢到就在账号后台点「候补排队」，有名额空出会按排队顺序发邀请。安卓和 Windows 不受影响。</p></div></details>
+<details class="qa"><summary>连接显示成功，但网页打不开？</summary><div class="ans"><p>先看 DNS。Windows 上最常见的坑是客户端把 DNS 改成了 8.8.8.8，而你的网络对 53 端口做了劫持。把客户端设置里的 DNS 改成「使用系统 DNS」再试；还不行就把 MTU 从 1500 降到 1400。</p></div></details>
+<details class="qa"><summary>晚高峰特别卡，白天正常，是你们的问题吗？</summary><div class="ans"><p>不一定。白天正常晚上卡，多半在本地出口：光猫会话表打满、路由器 NAT 负载过高、小区宽带上联拥塞都会这样。判断方法写在晚高峰排查笔记里，先自查再报修能省一轮来回。</p></div></details>
+<details class="qa"><summary>能用来玩外服游戏吗？</summary><div class="ans"><p>能，但要锁线路。游戏对丢包比对延迟更敏感，自动切路会在关键时刻断开几秒。建议在客户端里把游戏进程单独绑到 US-1 或 JP-2，并开启 UDP 转发，其他流量照常走自动。</p></div></details>
+<details class="qa"><summary>为什么有时候香港比东京还慢？</summary><div class="ans"><p>看运营商。电信走香港 CN2 通常 20 出头，移动走 CMI 也快，但联通到香港部分机房要绕广州交汇，高峰期能到 60 ms 以上。这种情况用 HK-1（CMI）比 HK-4（CN2）好。</p></div></details>
+<details class="qa"><summary>支持哪些客户端？能用 Clash 吗？</summary><div class="ans"><p>我们提供自研客户端（Windows / macOS / Android / iOS / 路由器），同时输出标准的 Clash、sing-box 与 Surge 订阅。你可以用任何兼容客户端导入，只是自动切路这种功能只有自研客户端有。</p></div></details>
+<details class="qa"><summary>订阅链接泄露了怎么办？</summary><div class="ans"><p>后台点一次「重置订阅」即可，旧链接立刻失效，新链接重新分发到各设备。重置不影响已购买的时长和流量。建议不要把自己的订阅链接贴到公开群或论坛里。</p></div></details>
+<details class="qa"><summary>能开企业发票吗？</summary><div class="ans"><p>能。后台提交抬头与税号，项目为「信息技术服务费」，工作日 24 小时内开出电子普票。个人抬头不需要额外材料，专票目前不支持。</p></div></details>
+<details class="qa"><summary>退款流程是什么？</summary><div class="ans"><p>购买后 72 小时内且流量使用不超过 2 GB，全额退。超出条件的按剩余天数折算，扣 15% 手续费。退款在原支付渠道原路退回，3 到 7 个工作日到账。</p></div></details>
+<details class="qa"><summary>路由器上装要注意什么？</summary><div class="ans"><p>内存小于 128 MB 的路由不建议装，开了分流规则会频繁 OOM。装之前备份配置，MTU 设成 1400 而不是默认的 1500，DNS 劫持交给插件统一处理，别在 dnsmasq 里再写一遍。</p></div></details>
+<details class="qa"><summary>有独立 IP 吗？</summary><div class="ans"><p>多设备版可以按月加购独立 IP，落地在新加坡和洛杉矶。加购前建议先用共享线路确认你的业务对 IP 类型有没有要求，有些平台对机房 IP 一律风控，换了独立 IP 也一样。</p></div></details>
+<details class="qa"><summary>能看 Netflix、Disney+ 吗？</summary><div class="ans"><p>香港和新加坡线路有部分原生地址，能不能解锁取决于平台当天的风控策略，我们不承诺。买了会员却看不了的投诉我们处理过不少，比较稳的做法是先体验五天，自己测一下常看的平台。</p></div></details>
+<details class="qa"><summary>你们会记录我访问了什么网站吗？</summary><div class="ans"><p>不记录访问目标。留存的是连接元数据：账号、入口、落地、连接起止时间、上下行字节数，保留 90 天，用于排查故障和计费核对。具体条款写在隐私说明里。</p></div></details>
+    </div>
+    <div class="card" style="margin-top:30px;max-width:840px">
+      <h2>没找到答案？</h2>
+      <p>提工单时写清楚：操作系统与版本、客户端版本、节点编号、故障现象、做过哪些操作。有这些信息我们基本能一次定位；只写「连不上」的话，得来回问三轮。</p>
+      <p style="margin-top:12px"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">注册后提工单</a>
+         <a class="btn btn-ghost" href="./../contact/">其他联系方式</a></p>
+    </div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../download/">客户端下载</a></li>
+    <li><a href="./../pricing/">套餐与计费</a></li>
+    <li><a href="./../lines/">线路与节点</a></li>
+    <li><a href="./../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../guide/">配置教程</a></li>
+    <li><a href="./../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../faq/">常见问题</a></li>
+    <li><a href="./../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../about/">关于绿茶加速器</a></li>
+    <li><a href="./../articles/">使用笔记</a></li>
+    <li><a href="./../legal/terms/">服务条款</a></li>
+    <li><a href="./../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../legal/terms/">服务条款</a> · <a href="./../legal/privacy/">隐私说明</a> · <a href="./../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../assets/js/main.js" defer></script>
+</body>
+</html>

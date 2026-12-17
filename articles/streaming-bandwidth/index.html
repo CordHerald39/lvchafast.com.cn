@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一条 4K 视频到底要多少带宽：把码率和缓冲算清楚 - 绿茶加速器使用笔记</title>
+<meta name="description" content="标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。">
+<meta name="keywords" content="4K 码率, 带宽计算, 缓冲, 流媒体, HDR">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/articles/streaming-bandwidth/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="一条 4K 视频到底要多少带宽：把码率和缓冲算清楚 - 绿茶加速器使用笔记">
+<meta property="og:description" content="标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。">
+<meta property="og:url" content="https://lvchafast.com.cn/articles/streaming-bandwidth/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一条 4K 视频到底要多少带宽：把码率和缓冲算清楚 - 绿茶加速器使用笔记">
+<meta name="twitter:description" content="标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "使用笔记", "item": "https://lvchafast.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "一条 4K 视频到底要多少带宽：把码率和缓冲算清楚", "item": "https://lvchafast.com.cn/articles/streaming-bandwidth/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "一条 4K 视频到底要多少带宽：把码率和缓冲算清楚", "description": "标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。", "datePublished": "2026-10-30", "dateModified": "2026-11-12", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lvchafast.com.cn/articles/streaming-bandwidth/"}, "image": "https://lvchafast.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "绿茶加速器 线路运维组", "url": "https://lvchafast.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "绿茶加速器", "logo": {"@type": "ImageObject", "url": "https://lvchafast.com.cn/assets/icon-512.png"}}, "keywords": "4K 码率, 带宽计算, 缓冲, 流媒体, HDR", "articleSection": "带宽计算", "wordCount": 2200}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../lines/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">使用笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">使用笔记</a><em>/</em><span>带宽计算</span></nav>
+    <h1>一条 4K 视频到底要多少带宽：把码率和缓冲算清楚</h1>
+    <p class="lead">标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="layout">
+      <article class="prose">
+        <div class="meta">
+          <span>分类：带宽计算</span><span>发布：2026-10-30</span><span>更新：2026-11-12</span><span>阅读约 10 分钟</span>
+        </div>
+        
+<p>「我家 100M 宽带，为什么看 4K 还是转圈？」这个问题的答案通常不在带宽总量，而在带宽的稳定性。要解释清楚，得先搞明白视频平台到底问你要多少带宽。</p>
+
+<h2>标称码率只是个平均值</h2>
+<p>主流平台的 4K 片源，平均码率大致在：普通 4K 15 到 20 Mbps，HDR 4K 25 到 35 Mbps，高帧率 HDR 能到 45 Mbps 以上。这些是平均值。视频编码是变码率的，动作场面、粒子特效、快速运镜这些复杂画面，瞬时码率可以是平均值的 2 到 3 倍。</p>
+<p>所以一条 4K HDR 片子在爆炸场景里瞬间要 80 Mbps 并不稀奇。如果你的链路在这个瞬间只有 30 Mbps 的可用带宽，播放器就会开始缓冲——不是因为带宽不够，是因为带宽不稳定。</p>
+
+<h2>缓冲策略：平台比你想的更保守</h2>
+<p>播放器不是「不够就停」，它会维持一段缓冲区。通常策略是：缓冲低于一定秒数时降低码率档位，缓冲消耗过快时暂停并等待。不同平台的阈值不同，大致在 10 到 30 秒之间。</p>
+<p>这意味着短暂的抖动通常能靠缓冲吸收，只有持续 20 秒以上的带宽不足才会让你看到转圈。反过来，缓冲也是有代价的：缓冲越深，切换码率越慢，你看到画质降级之后要等更久才能恢复。</p>
+
+<h2>算一笔实际的账</h2>
+<p>假设你要稳定播放 4K HDR、平均码率 30 Mbps、瞬时峰值 3 倍。理论最低需要 90 Mbps 的稳定带宽，才算"绝不卡"。但实际上 60 Mbps 的稳定带宽就能看得很顺，因为峰值只出现在少数镜头，缓冲能扛过去。</p>
+<p>再看 4K HDR 加同时两台上网课的情况：30 + 4 + 4 = 38 Mbps 平均，峰值可能冲到 100 Mbps。这时候 100M 宽带就会出现竞争，表现是视频偶尔卡、网课偶有回声。</p>
+
+<div class="note"><b>结论：</b>流媒体要看的不是平均带宽，是「稳定带宽」。一个 50 Mbps 但从不波动的链路，比 200 Mbps 但每秒都在抖动的链路更适合看视频。这也是我们做隧道时留三成余量的原因——余量换的是稳定性。</div>
+
+<h2>怎么判断自己的链路稳不稳</h2>
+<p>在播放时用 <code>ping -t 目标IP</code> 连续跑两分钟，看延迟的波动范围。如果延迟在 ±5 ms 内小幅波动，链路很稳；如果每几秒就出现一次 100 ms 以上的尖峰，说明有排队或者丢包，这种链路即使测速能跑到 300 Mbps，看视频也会卡。</p>
+<p>另一个指标是抖动（jitter），用 <code>ping</code> 结果里的最大值减最小值粗略估算。抖动超过 30 ms，实时性要求高的业务（视频会议、直播）就会出问题，而点播类业务还能靠缓冲撑住。</p>
+
+<h2>别忽略解码这一端</h2>
+<p>经常有人报告「4K 卡顿」，排查下来是设备解码能力不够。老款笔记本的集成显卡解 4K HDR 会掉帧，表现为画面卡顿但网络指标完全正常。判断方法很简单：本地播放一个同样码率的 4K 文件，如果也卡，那就是设备的问题。这一条能省掉一半的无效排查。</p>
+
+<h2>我们的建议配置</h2>
+<ul>
+  <li>只看 4K 点播，单设备：20 Mbps 稳定带宽足够。</li>
+  <li>4K HDR 加一台同时看 1080p：40 Mbps 稳定带宽。</li>
+  <li>多设备并发，其中包含直播：按单路峰值 80 Mbps 估，不要用平均值叠加。</li>
+</ul>
+<p>这些数字都建立在「稳定」的前提下。如果链路抖动大，就得往上加余量，而不是按平均值凑数。</p>
+
+        <div style="margin-top:34px;padding-top:20px;border-top:1px solid #e2ebe4">
+          <p class="muted small">这篇笔记来自真实的工单和值班记录，数字与命令都可以复现。文中提到的客户端功能在 <a href="./../../download/">下载页</a> 的最新版本里都有；如果照着做还有问题，欢迎在 <a href="./../../contact/">联系我们</a> 页面提工单。</p>
+        </div>
+      </article>
+      <aside class="side-sticky">
+        <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 洛杉矶四地中转，一份订阅全平台通用，晚高峰照样能跑满。</p>
+  <ul>
+    <li><span>HK-1 香港</span><b>22 ms</b></li>
+    <li><span>JP-2 东京</span><b>36 ms</b></li>
+    <li><span>SG-1 新加坡</span><b>58 ms</b></li>
+    <li><span>US-1 洛杉矶</span><b>142 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+        <div class="card">
+          <h3>同栏目其他笔记</h3>
+          <ul style="list-style:none;padding:0;margin:8px 0 0;font-size:14px"><li><a href="./../../articles/evening-congestion/">晚八点准时卡顿：一条 PPPoE 线路上的三小时排查</a></li><li><a href="./../../articles/dns-first-packet/">换了公共 DNS 反而更慢，问题出在首包时间</a></li><li><a href="./../../articles/protocol-pick/">SS、Trojan、VLESS 之间怎么选：一份带场景的选择表</a></li><li><a href="./../../articles/game-ping-checklist/">游戏跳 ping 排查清单：从本地到落地逐层确认</a></li></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../lines/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于绿茶加速器</a></li>
+    <li><a href="./../../articles/">使用笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

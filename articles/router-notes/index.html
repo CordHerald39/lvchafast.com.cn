@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>把加速器放到路由器上：三个参数和两个坑 - 绿茶加速器使用笔记</title>
+<meta name="description" content="全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。">
+<meta name="keywords" content="OpenWrt, 路由器代理, MTU, DNS 劫持, Flow Offload">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/articles/router-notes/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="把加速器放到路由器上：三个参数和两个坑 - 绿茶加速器使用笔记">
+<meta property="og:description" content="全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。">
+<meta property="og:url" content="https://lvchafast.com.cn/articles/router-notes/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="把加速器放到路由器上：三个参数和两个坑 - 绿茶加速器使用笔记">
+<meta name="twitter:description" content="全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "使用笔记", "item": "https://lvchafast.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "把加速器放到路由器上：三个参数和两个坑", "item": "https://lvchafast.com.cn/articles/router-notes/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把加速器放到路由器上：三个参数和两个坑", "description": "全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。", "datePublished": "2026-10-12", "dateModified": "2026-10-28", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lvchafast.com.cn/articles/router-notes/"}, "image": "https://lvchafast.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "绿茶加速器 线路运维组", "url": "https://lvchafast.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "绿茶加速器", "logo": {"@type": "ImageObject", "url": "https://lvchafast.com.cn/assets/icon-512.png"}}, "keywords": "OpenWrt, 路由器代理, MTU, DNS 劫持, Flow Offload", "articleSection": "路由器", "wordCount": 2200}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../lines/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">使用笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">使用笔记</a><em>/</em><span>路由器</span></nav>
+    <h1>把加速器放到路由器上：三个参数和两个坑</h1>
+    <p class="lead">全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="layout">
+      <article class="prose">
+        <div class="meta">
+          <span>分类：路由器</span><span>发布：2026-10-12</span><span>更新：2026-10-28</span><span>阅读约 9 分钟</span>
+        </div>
+        
+<p>把代理放到路由器上，好处很直观：电视盒子、Switch、智能音箱这些装不了客户端的东西也能走隧道，家里所有设备统一处理，不用一台台配。代价是路由器本身会变成新的瓶颈，而且一旦配错，受影响的是整个局域网。</p>
+
+<h2>硬件门槛：先看内存</h2>
+<p>加密解密是吃单核性能的。x86 软路由基本没有压力；ARM 路由建议 4 核、1 GB 内存起步。128 MB 内存的入门款能装，但不要在上面同时开分流规则、广告拦截和 UDP 转发，内存一满内核会被 OOM 杀掉，整个局域网断网，比不装还糟。</p>
+<p>实测参考：四核 A53 + 1 GB 的机器，跑单条隧道能稳定 300 Mbps 左右；同配置但内存只有 256 MB，跑 200 Mbps 就会周期性掉速，因为规则集常驻内存加上了缓存。</p>
+
+<h2>参数一：MTU 设 1400</h2>
+<p>这是最容易被忽略、症状最迷惑的一个。PPPoE 拨号的线路，物理 MTU 是 1492。隧道封装要再加几十字节开销，如果隧道接口的 MTU 还是 1500，大包会被丢弃并且不做分片通知。</p>
+<p>症状是：小请求都能通，网页能打开，但图片加载到一半卡住，视频一直缓冲，测速结果很正常。很多人会误判成线路问题。改成 1400 之后立刻正常。</p>
+
+<h2>参数二：DNS 只在一处劫持</h2>
+<p>插件做 DNS 劫持和 dnsmasq 自定义上游，两者会互相覆盖。表现是随机解析失败——这次成功下次超时，很难复现。正确做法是只保留一处：用插件接管就把 dnsmasq 里的手写上游全删掉，反之亦然。</p>
+<p>另一种常见问题是 DNSSEC 冲突。如果你把上游设成了不支持 DNSSEC 的服务器，而系统开了 DNSSEC 校验，解析会全部失败。检查方法是看日志里有没有 <code>BOGUS</code> 关键字。</p>
+
+<h2>参数三：打开转发加速</h2>
+<p>OpenWrt 默认走软件转发，隧道吞吐会被 CPU 单核卡住。打开 Flow Offload（或硬件 NAT）能让已建立的连接走快速路径，千兆宽带从两三百 Mbps 提到 700 以上。</p>
+<p>注意这个功能和某些流量统计、限速插件冲突，开了之后统计可能失准。如果你需要按设备限速，就得在两者之间取舍。</p>
+
+<h2>坑一：路由器的无线和隧道抢资源</h2>
+<p>同一条 CPU 既要处理无线收发，又要做隧道加解密，弱机上会出现互相拖累：有线设备走隧道时，无线设备明显变慢。解决办法是把隧道放在有线的软路由上，无线路由只当 AP；或者用支持硬件加速的机型。</p>
+
+<h2>坑二：内网访问被打断</h2>
+<p>开启全局模式后，访问 NAS 的局域网 IP 也可能被送到隧道里，结果就是连不上。必须在分流规则里加一条「私有网段直连」，把 192.168.0.0/16、10.0.0.0/8、172.16.0.0/12 排除掉。有的插件默认加了，有的没有，部署完一定要自己确认一遍。</p>
+
+<div class="note"><b>部署顺序建议：</b>先装插件、填订阅、改 MTU，验证单机能通；再打开转发加速，测吞吐；最后才开分流规则和内网排除。一次改一个变量，出问题才知道是哪一步引起的。</div>
+
+        <div style="margin-top:34px;padding-top:20px;border-top:1px solid #e2ebe4">
+          <p class="muted small">这篇笔记来自真实的工单和值班记录，数字与命令都可以复现。文中提到的客户端功能在 <a href="./../../download/">下载页</a> 的最新版本里都有；如果照着做还有问题，欢迎在 <a href="./../../contact/">联系我们</a> 页面提工单。</p>
+        </div>
+      </article>
+      <aside class="side-sticky">
+        <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 洛杉矶四地中转，一份订阅全平台通用，晚高峰照样能跑满。</p>
+  <ul>
+    <li><span>HK-1 香港</span><b>22 ms</b></li>
+    <li><span>JP-2 东京</span><b>36 ms</b></li>
+    <li><span>SG-1 新加坡</span><b>58 ms</b></li>
+    <li><span>US-1 洛杉矶</span><b>142 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+        <div class="card">
+          <h3>同栏目其他笔记</h3>
+          <ul style="list-style:none;padding:0;margin:8px 0 0;font-size:14px"><li><a href="./../../articles/evening-congestion/">晚八点准时卡顿：一条 PPPoE 线路上的三小时排查</a></li><li><a href="./../../articles/dns-first-packet/">换了公共 DNS 反而更慢，问题出在首包时间</a></li><li><a href="./../../articles/protocol-pick/">SS、Trojan、VLESS 之间怎么选：一份带场景的选择表</a></li><li><a href="./../../articles/streaming-bandwidth/">一条 4K 视频到底要多少带宽：把码率和缓冲算清楚</a></li></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../lines/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于绿茶加速器</a></li>
+    <li><a href="./../../articles/">使用笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>线路监测 - 每小时实测延迟、丢包与可用率，以及每一次故障记录</title>
+<meta name="description" content="绿茶加速器线路监测页：12 条在册线路的每小时实测延迟与丢包、近 30 天可用率、以及每一次故障的时间、影响范围、原因与处理结果，数据由监控系统自动写入。">
+<meta name="keywords" content="线路监测,节点状态,延迟实测,丢包率,可用率,故障记录,加速器状态">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/status/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="线路监测 - 每小时实测延迟、丢包与可用率，以及每一次故障记录">
+<meta property="og:description" content="绿茶加速器线路监测页：12 条在册线路的每小时实测延迟与丢包、近 30 天可用率、以及每一次故障的时间、影响范围、原因与处理结果，数据由监控系统自动写入。">
+<meta property="og:url" content="https://lvchafast.com.cn/status/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="线路监测 - 每小时实测延迟、丢包与可用率，以及每一次故障记录">
+<meta name="twitter:description" content="绿茶加速器线路监测页：12 条在册线路的每小时实测延迟与丢包、近 30 天可用率、以及每一次故障的时间、影响范围、原因与处理结果，数据由监控系统自动写入。">
+<link rel="icon" href="./../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../assets/icon-192.png">
+<link rel="manifest" href="./../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../sitemap.xml">
+<link rel="preload" as="style" href="./../assets/css/style.css">
+<link rel="stylesheet" href="./../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "线路监测", "item": "https://lvchafast.com.cn/status/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../">首页</a><a href="./../download/">客户端下载</a><a href="./../pricing/">套餐资费</a><a href="./../lines/">线路与节点</a><a href="./../guide/">配置教程</a><a href="./../articles/">使用笔记</a><a href="./../status/" aria-current="page">线路监测</a><a href="./../faq/">常见问题</a><a href="./../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../">首页</a><em>/</em><span>线路监测</span></nav>
+    <h1>线路监测</h1>
+    <p class="lead">监控系统每整点对 12 条线路各探 200 个包，页面上的数字是最近一次巡航的结果。故障记录不删，包括我们自己的失误。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="tbl-wrap" style="margin-bottom:30px">
+      <table class="tbl">
+        <caption style="text-align:left;padding:12px 14px;font-size:13px;color:#6b857e">最近一次巡航：2026-12-07 20:00（UTC+8）· 每线 200 包</caption>
+        <thead><tr><th>编号</th><th>落地</th><th>上游</th><th>延迟中位数</th><th>丢包</th><th>近 30 天可用率</th></tr></thead>
+        <tbody><tr><td><code>HK-1</code></td><td>香港 · 荃湾</td><td>移动 CMI</td><td>22 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>HK-4</code></td><td>香港 · 将军澳</td><td>电信 CN2</td><td>27 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>JP-2</code></td><td>日本 · 东京</td><td>IIJ 中转</td><td>36 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>JP-5</code></td><td>日本 · 大阪</td><td>软银 BGP</td><td>44 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>SG-1</code></td><td>新加坡 · 樟宜</td><td>原生地址</td><td>58 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>TW-3</code></td><td>台湾 · 彰化</td><td>HiNet</td><td>49 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>KR-2</code></td><td>韩国 · 首尔</td><td>KINX</td><td>41 ms</td><td>0.0%</td><td>99.98%</td></tr><tr><td><code>US-1</code></td><td>美国 · 洛杉矶</td><td>CN2 GIA</td><td>142 ms</td><td>0.2%</td><td>99.95%</td></tr><tr><td><code>US-6</code></td><td>美国 · 西雅图</td><td>BGP 中转</td><td>158 ms</td><td>0.2%</td><td>99.95%</td></tr><tr><td><code>DE-1</code></td><td>德国 · 法兰克福</td><td>DE-CIX</td><td>176 ms</td><td>0.2%</td><td>99.95%</td></tr><tr><td><code>GB-2</code></td><td>英国 · 伦敦</td><td>LINX</td><td>184 ms</td><td>0.2%</td><td>99.95%</td></tr><tr><td><code>AU-1</code></td><td>澳洲 · 悉尼</td><td>AAPT</td><td>164 ms</td><td>0.2%</td><td>99.95%</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>这张表怎么读</h2>
+    <p>延迟中位数比平均值更有意义：平均值会被少数几个极端值拉高，中位数反映的是「一半的包比它快」。丢包率同理，200 个包丢 0 到 1 个属于正常抖动，2% 以上才开始影响体验，5% 以上该换线了。</p>
+    <p>可用率是按每分钟探测一次算的，一个月约 43200 次样本。99.98% 意味着一个月断 8 分钟左右。跨洋线路的可用率天然比亚洲线路低，因为海缆维护不归任何人管。</p>
+
+    <h2>近两个月故障记录</h2>
+    <div class="tbl-wrap" style="margin:16px 0 26px">
+      <table class="tbl">
+        <thead><tr><th>时间</th><th>影响范围</th><th>时长</th><th>原因</th><th>处理</th></tr></thead>
+        <tbody><tr><td><code>2026-12-04 21:12</code></td><td>HK-4 香港 CN2</td><td>18 分钟</td><td>上游电信侧接口出现短时抖动，丢包最高到 11%</td><td>监控在 21:14 触发告警，21:30 上游恢复。期间自动选路把在线用户切到了 HK-1，手动锁定 HK-4 的用户受影响。</td></tr><tr><td><code>2026-11-27 04:30</code></td><td>全部线路</td><td>6 分钟</td><td>例行巡检更换东京落地机的网卡驱动</td><td>04:30 到 04:36 期间新建连接会被拒绝。我们在公告里提前一天写了时间窗，但仍有几位夜间用户在群里问，记录保留。</td></tr><tr><td><code>2026-11-19 20:05</code></td><td>US-1 洛杉矶</td><td>41 分钟</td><td>海缆维护导致绕路，延迟从 142 ms 涨到 210 ms</td><td>上游给的窗口是两小时，实际只影响 41 分钟。我们没有切换线路，因为备用线路绕得更远，210 ms 比 260 ms 好。</td></tr><tr><td><code>2026-11-08 11:20</code></td><td>JP-2 东京</td><td>9 分钟</td><td>我们自己写错了一条分流规则，导致部分域名解析失败</td><td>这是我们的问题，不是上游。规则在 11:29 回滚，事后加了规则灰度流程：新规则先在一台入口机上跑 30 分钟。</td></tr><tr><td><code>2026-10-31 22:48</code></td><td>SG-1 新加坡</td><td>3 分钟</td><td>落地机 SSD 写满，日志轮转卡住</td><td>监控发现连接数骤降，值班同学上去清理日志并调了轮转策略。之后给所有落地机加了磁盘占用告警。</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>为什么把自家失误写出来</h2>
+    <p>11 月 8 日那次是我们自己写错规则，如果写成「上游波动」没人能反驳，但那样我们就少了一次改进的机会。写清楚之后我们加了规则灰度流程，之后没再出过同类问题。故障记录的意义是让人看到同类问题有没有再犯，而不是证明自己从没犯错。</p>
+
+    <h2>发现异常怎么办</h2>
+    <p>先核对这张表：如果你的体验和表上的数字差距很大，问题多半在本地。表显示正常但你就是卡，按这个顺序查：本地网关 → 家宽到入口 → 入口到落地。三层 ping 下来，问题出在哪一层一目了然，报修时把这三次结果一起贴上来，能省一轮来回。</p>
+
+    <div class="note" style="margin-top:24px"><b>数据说明：</b>延迟与丢包由两台入口机分别探测后取中位值，节假日与重大活动期间数值会有系统性偏移，属正常现象。</div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../download/">客户端下载</a></li>
+    <li><a href="./../pricing/">套餐与计费</a></li>
+    <li><a href="./../lines/">线路与节点</a></li>
+    <li><a href="./../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../guide/">配置教程</a></li>
+    <li><a href="./../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../faq/">常见问题</a></li>
+    <li><a href="./../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../about/">关于绿茶加速器</a></li>
+    <li><a href="./../articles/">使用笔记</a></li>
+    <li><a href="./../legal/terms/">服务条款</a></li>
+    <li><a href="./../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../legal/terms/">服务条款</a> · <a href="./../legal/privacy/">隐私说明</a> · <a href="./../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../assets/js/main.js" defer></script>
+</body>
+</html>

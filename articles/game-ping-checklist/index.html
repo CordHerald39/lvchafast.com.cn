@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>游戏跳 ping 排查清单：从本地到落地逐层确认 - 绿茶加速器使用笔记</title>
+<meta name="description" content="游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。">
+<meta name="keywords" content="游戏延迟, 跳 ping, 丢包, UDP 转发, 分流规则">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/articles/game-ping-checklist/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="游戏跳 ping 排查清单：从本地到落地逐层确认 - 绿茶加速器使用笔记">
+<meta property="og:description" content="游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。">
+<meta property="og:url" content="https://lvchafast.com.cn/articles/game-ping-checklist/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="游戏跳 ping 排查清单：从本地到落地逐层确认 - 绿茶加速器使用笔记">
+<meta name="twitter:description" content="游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "使用笔记", "item": "https://lvchafast.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "游戏跳 ping 排查清单：从本地到落地逐层确认", "item": "https://lvchafast.com.cn/articles/game-ping-checklist/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "游戏跳 ping 排查清单：从本地到落地逐层确认", "description": "游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。", "datePublished": "2026-10-21", "dateModified": "2026-11-05", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lvchafast.com.cn/articles/game-ping-checklist/"}, "image": "https://lvchafast.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "绿茶加速器 线路运维组", "url": "https://lvchafast.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "绿茶加速器", "logo": {"@type": "ImageObject", "url": "https://lvchafast.com.cn/assets/icon-512.png"}}, "keywords": "游戏延迟, 跳 ping, 丢包, UDP 转发, 分流规则", "articleSection": "实用清单", "wordCount": 2200}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../lines/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">使用笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">使用笔记</a><em>/</em><span>实用清单</span></nav>
+    <h1>游戏跳 ping 排查清单：从本地到落地逐层确认</h1>
+    <p class="lead">游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="layout">
+      <article class="prose">
+        <div class="meta">
+          <span>分类：实用清单</span><span>发布：2026-10-21</span><span>更新：2026-11-05</span><span>阅读约 7 分钟</span>
+        </div>
+        
+<p>游戏场景里，「延迟 200 ms 但稳定」的体验远好于「延迟 60 ms 但每秒丢一个包」。很多人看到 ping 高就怪加速器，实际上高而稳定的 ping 只是物理距离决定的，真正毁体验的是抖动和丢包。这份清单按从本地到落地的顺序排列，逐项排除即可。</p>
+
+<h2>第 1 项：确认游戏走的是隧道</h2>
+<p>这是最常见的问题。Windows 上用系统代理模式，浏览器能开网页，但游戏客户端根本不认系统代理，流量走了直连——你看到的高 ping 和加速器毫无关系。判断方法：连上隧道后，在客户端里看「连接列表」，游戏进程应该在里面；不在就说明模式选错了。</p>
+
+<h2>第 2 项：确认 UDP 转发开着</h2>
+<p>多数游戏用 UDP。如果客户端没开 UDP 转发，UDP 包会被回落成 TCP 隧道，延迟立刻翻倍，还可能被服务器判定为异常。判断方法：客户端设置里找「UDP 转发」或「UDP Relay」，确认是开启状态。</p>
+
+<h2>第 3 项：确认分流规则没有命中直连</h2>
+<p>智能分流会把国内域名判成直连。有些游戏的登录服务器和游戏服务器域名不同，登录服务器在国内，游戏服务器在境外——分流只代理了境外那个，登录和组队环节就慢得离谱。判断方法：在客户端的分流日志里搜游戏域名，看它被判成了什么。</p>
+
+<h2>第 4 项：固定线路，别让它自动切</h2>
+<p>自动选路在关键时刻会切换节点，切换时所有连接重建，表现就是「每隔几分钟跳一次 ping」。打排位这种场景，手动把游戏进程绑到一条低延迟线路上，关闭自动切路，比什么都管用。</p>
+
+<h2>第 5 项：测的是哪一段</h2>
+<p>游戏里显示的 ping 是「客户端到游戏服务器」，包含了隧道两端。你要拆开看：到落地机的 ping 是多少，落地到游戏服务器的 ping 是多少。前者高说明本地或入口段有问题，后者高是国际链路的问题，处理方式完全不同。</p>
+
+<h2>第 6 项：本地 Wi-Fi 是不是元凶</h2>
+<p>用有线网线接一次试试。Wi-Fi 在 2.4 GHz 频段上丢包 3% 到 5% 很常见，尤其是周围有很多热点的时候。这个丢包在网页浏览里完全感觉不到，在游戏里就是每秒卡一下。</p>
+
+<h2>第 7 项：检查本机后台</h2>
+<p>网盘同步、系统更新、视频软解硬解这些都在后台抢带宽。Windows 上按流量排序看一眼，任务管理器里网络占用排前十的进程都值得检查。另外，某些输入法和安全软件会定期上传数据，造成周期性的延迟尖峰。</p>
+
+<h2>第 8 项：时间点</h2>
+<p>记录下卡顿发生的时刻，和我们的监测页对照。如果同一时段监测页也显示丢包上升，那就是线路问题；如果监测页正常，问题在你这一侧，回到第 1 项重新走一遍。</p>
+
+<div class="note"><b>顺序别乱：</b>这 8 项是从「最可能且最容易查」到「最少见且最费时」排的。按顺序查，八成情况在前三项就能定位；反过来从第 8 项查起，往往会浪费时间。</div>
+
+<h2>一个反直觉的结论</h2>
+<p>有些用户在换到延迟更高的线路后，体感反而变好了。原因就是稳定性：一条 180 ms 但丢包为零的线路，比一条 90 ms 但每两秒丢一个包的线路更适合游戏。选线路时，丢包优先级应该高于延迟。</p>
+
+        <div style="margin-top:34px;padding-top:20px;border-top:1px solid #e2ebe4">
+          <p class="muted small">这篇笔记来自真实的工单和值班记录，数字与命令都可以复现。文中提到的客户端功能在 <a href="./../../download/">下载页</a> 的最新版本里都有；如果照着做还有问题，欢迎在 <a href="./../../contact/">联系我们</a> 页面提工单。</p>
+        </div>
+      </article>
+      <aside class="side-sticky">
+        <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 洛杉矶四地中转，一份订阅全平台通用，晚高峰照样能跑满。</p>
+  <ul>
+    <li><span>HK-1 香港</span><b>22 ms</b></li>
+    <li><span>JP-2 东京</span><b>36 ms</b></li>
+    <li><span>SG-1 新加坡</span><b>58 ms</b></li>
+    <li><span>US-1 洛杉矶</span><b>142 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+        <div class="card">
+          <h3>同栏目其他笔记</h3>
+          <ul style="list-style:none;padding:0;margin:8px 0 0;font-size:14px"><li><a href="./../../articles/evening-congestion/">晚八点准时卡顿：一条 PPPoE 线路上的三小时排查</a></li><li><a href="./../../articles/dns-first-packet/">换了公共 DNS 反而更慢，问题出在首包时间</a></li><li><a href="./../../articles/protocol-pick/">SS、Trojan、VLESS 之间怎么选：一份带场景的选择表</a></li><li><a href="./../../articles/streaming-bandwidth/">一条 4K 视频到底要多少带宽：把码率和缓冲算清楚</a></li></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../lines/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于绿茶加速器</a></li>
+    <li><a href="./../../articles/">使用笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

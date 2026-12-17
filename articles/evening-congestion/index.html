@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晚八点准时卡顿：一条 PPPoE 线路上的三小时排查 - 绿茶加速器使用笔记</title>
+<meta name="description" content="用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。">
+<meta name="keywords" content="晚高峰, 丢包, PPPoE, MTU, 会话表, 线路排查">
+<meta name="author" content="绿茶加速器 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#102822">
+<link rel="canonical" href="https://lvchafast.com.cn/articles/evening-congestion/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="绿茶加速器">
+<meta property="og:title" content="晚八点准时卡顿：一条 PPPoE 线路上的三小时排查 - 绿茶加速器使用笔记">
+<meta property="og:description" content="用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。">
+<meta property="og:url" content="https://lvchafast.com.cn/articles/evening-congestion/">
+<meta property="og:image" content="https://lvchafast.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="晚八点准时卡顿：一条 PPPoE 线路上的三小时排查 - 绿茶加速器使用笔记">
+<meta name="twitter:description" content="用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://lvchafast.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "使用笔记", "item": "https://lvchafast.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "晚八点准时卡顿：一条 PPPoE 线路上的三小时排查", "item": "https://lvchafast.com.cn/articles/evening-congestion/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "晚八点准时卡顿：一条 PPPoE 线路上的三小时排查", "description": "用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。", "datePublished": "2026-11-26", "dateModified": "2026-12-01", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lvchafast.com.cn/articles/evening-congestion/"}, "image": "https://lvchafast.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "绿茶加速器 线路运维组", "url": "https://lvchafast.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "绿茶加速器", "logo": {"@type": "ImageObject", "url": "https://lvchafast.com.cn/assets/icon-512.png"}}, "keywords": "晚高峰, 丢包, PPPoE, MTU, 会话表, 线路排查", "articleSection": "线路排查", "wordCount": 2200}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册送 <b>5 天全线路体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ae8b2"/><stop offset="1" stop-color="#4ec784"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#102822"/><path d="M20 9c7 3 9.6 8.6 9.6 13.4 0 5.4-4.3 8.6-9.6 8.6s-9.6-3.2-9.6-8.6C10.4 17.6 13 12 20 9z" fill="none" stroke="url(#lg)" stroke-width="2.2"/><path d="M20 31.5V13" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/><path d="M20 20.5l5-4M20 25l-4.4-3.6" stroke="url(#lg)" stroke-width="1.5" stroke-linecap="round"/><circle cx="29.5" cy="10.5" r="2" fill="#9ae8b2"/></svg>
+    <span class="logo-t">绿茶加速器<i>lvchafast.com.cn</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../lines/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">使用笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">使用笔记</a><em>/</em><span>线路排查</span></nav>
+    <h1>晚八点准时卡顿：一条 PPPoE 线路上的三小时排查</h1>
+    <p class="lead">用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="layout">
+      <article class="prose">
+        <div class="meta">
+          <span>分类：线路排查</span><span>发布：2026-11-26</span><span>更新：2026-12-01</span><span>阅读约 9 分钟</span>
+        </div>
+        
+<p>这张工单是 11 月 19 日晚上九点进来的，用户写得很详细：<em>「每天 20:10 之后开始卡，视频要缓冲，游戏跳 ping 到 300，22:40 左右又自己好了。白天完全正常，换了三条线路都一样。」</em></p>
+
+<p>「换三条线路都一样」这句话很关键。它基本排除了单条隧道的问题，把嫌疑范围缩到两个地方：用户本地出口，或者我们所有隧道共同经过的入口机。后者如果真有问题，那晚的工单不会只有这一张，所以重点在本地。</p>
+
+<h2>第一步：先分清是丢包还是带宽不够</h2>
+<p>很多人把「卡」笼统归成「慢」，但这两件事的排查路子完全不同。带宽不够的表现是下载速度上不去，延迟和丢包都正常；丢包的表现是速度忽快忽慢、游戏跳 ping、视频缓冲卡在同一个位置反复重试。我们让用户在高峰期跑三条命令：</p>
+
+<pre><code># 1. 到本地网关，判断是不是内网或 Wi-Fi 的问题
+ping -n 100 192.168.1.1
+
+# 2. 到入口机，判断家宽到入口这一段
+ping -n 100 入口机IP
+
+# 3. 到落地机，判断整条隧道
+ping -n 100 落地机IP</code></pre>
+
+<p>结果很干净：网关 0% 丢包、0.4 ms；入口机 2.8% 丢包，延迟从 12 ms 涨到 90 ms 且抖动极大；落地机 4.1% 丢包。也就是说问题出在「家宽 → 入口」这一段，不在我们内部，也不在内网。</p>
+
+<h2>第二步：把入口机的探测数据拉出来</h2>
+<p>我们的入口机对每个会话都记录 ICMP 与 TCP 握手两组数据。调出来看，这个用户白天 TCP 握手成功率 99.6%，晚上 20:00 之后掉到 91%，而同一台入口机上另外 40 多个会话同期都在 99% 以上。到这一步可以确定：不是入口机的问题，是这个用户到入口机这条路径在高峰期劣化。</p>
+
+<h2>第三步：可疑点收敛到光猫</h2>
+<p>接下来问了三个问题，答案把方向定死了：</p>
+<ul>
+  <li>光猫是不是桥接、路由器自己拨号？——是，路由器 PPPoE 拨号。</li>
+  <li>晚高峰家里有几台设备在跑？——两台手机刷短视频，一台电视在看 4K。</li>
+  <li>路由器什么型号？——某品牌入门款，128 MB 内存。</li>
+</ul>
+<p>PPPoE 拨号的路由器 MTU 一般是 1492，而客户端默认按 1500 发。理论上系统会做 MSS clamping 自动处理，但低端路由的 NAT 会话表小、CPU 弱，晚高峰并发一上来，分片重组就开始丢包。用户看到的现象正是「白天没事，晚上卡」。</p>
+
+<h2>第四步：验证与修复</h2>
+<p>先让用户把客户端的 MTU 从 1500 改成 1400，当晚就试：21:00 到 22:30 之间丢包从 2.8% 降到 0.3%，游戏 ping 从 300 回到 60 左右。第二天再把路由器的硬件 NAT 打开（部分型号叫「硬件加速」或「Flow Offload」），丢包彻底归零。</p>
+
+<div class="note"><b>为什么是 1400 而不是 1492？</b>留 92 字节余量给 PPPoE 头、VLAN 标签和可能的二次封装。设成刚好 1492 也能通，但只要上游多一点封装就会重新踩坑。1420 到 1400 之间是比较稳的区间，1400 最省心。</div>
+
+<h2>这次排查留下的三条经验</h2>
+<p><b>一、「换线路都一样」是有效信息，不是无效抱怨。</b>它把问题从「某条线路」推到「共同路径」，省掉至少两轮来回。</p>
+<p><b>二、白天正常晚上异常的，先看本地而不是先看远端。</b>远端设备是恒定负载，本地出口才是随时间变化的那个变量。</p>
+<p><b>三、MTU 这种参数应该写进文档，而不是等用户来问。</b>这次之后我们把 <a href="./../../guide/router/">路由器教程</a> 里的 MTU 说明从一行字扩成了一个小节，并在客户端里加了「PPPoE 环境自动降 MTU」的开关。</p>
+
+<h2>顺带说说另一个常见误判</h2>
+<p>同期还有一张工单，症状几乎一样，但原因完全不同：那位用户用的是移动宽带，连的是我们香港 CN2 入口。移动连电信精品网要绕，晚高峰绕得更狠。这种情况改 MTU 没用，换到 CMI 入口立刻就好。所以看到「晚高峰卡」，判断顺序应该是：本地网关 → 家宽到入口 → 入口到落地 → 落地到目标站。一层一层往下砍，别一上来就换节点，换节点是最没信息量的操作。</p>
+
+        <div style="margin-top:34px;padding-top:20px;border-top:1px solid #e2ebe4">
+          <p class="muted small">这篇笔记来自真实的工单和值班记录，数字与命令都可以复现。文中提到的客户端功能在 <a href="./../../download/">下载页</a> 的最新版本里都有；如果照着做还有问题，欢迎在 <a href="./../../contact/">联系我们</a> 页面提工单。</p>
+        </div>
+      </article>
+      <aside class="side-sticky">
+        <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 洛杉矶四地中转，一份订阅全平台通用，晚高峰照样能跑满。</p>
+  <ul>
+    <li><span>HK-1 香港</span><b>22 ms</b></li>
+    <li><span>JP-2 东京</span><b>36 ms</b></li>
+    <li><span>SG-1 新加坡</span><b>58 ms</b></li>
+    <li><span>US-1 洛杉矶</span><b>142 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+        <div class="card">
+          <h3>同栏目其他笔记</h3>
+          <ul style="list-style:none;padding:0;margin:8px 0 0;font-size:14px"><li><a href="./../../articles/dns-first-packet/">换了公共 DNS 反而更慢，问题出在首包时间</a></li><li><a href="./../../articles/protocol-pick/">SS、Trojan、VLESS 之间怎么选：一份带场景的选择表</a></li><li><a href="./../../articles/streaming-bandwidth/">一条 4K 视频到底要多少带宽：把码率和缓冲算清楚</a></li><li><a href="./../../articles/game-ping-checklist/">游戏跳 ping 排查清单：从本地到落地逐层确认</a></li></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">绿茶加速器 <i>Lvcha Accelerator</i></p>
+    <p>成都、杭州各放一台入口机，往香港、东京、新加坡、洛杉矶铺了五条独立隧道。客户端每三分钟测一次丢包，超过阈值自动换路。PC、手机、平板、软路由共用一份订阅，换设备不用重导配置。</p>
+    <p class="foot-meta">客服电话：400-317-6082（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@lvchafast.com.cn">support@lvchafast.com.cn</a><br>线路巡检：每日 04:30 / 16:30 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../lines/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">第一次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于绿茶加速器</a></li>
+    <li><a href="./../../articles/">使用笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 绿茶加速器 · lvchafast.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

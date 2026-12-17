@@ -1,0 +1,15 @@
+{
+  "name": "绿茶加速器",
+  "short_name": "绿茶加速器",
+  "description": "全平台网络加速服务，两入口自建隧道，五端客户端一份订阅。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7faf6",
+  "theme_color": "#102822",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

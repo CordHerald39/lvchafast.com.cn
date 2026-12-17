@@ -1,0 +1,49 @@
+# 绿茶加速器
+
+> 全平台网络加速服务，两台入口机、四条落地、12 条在册线路，五端客户端共用一份订阅。
+> 运营方以技术文档与实测数据公开线路状况，不做「不限流量」「解锁全部流媒体」一类的承诺。
+
+## 站点性质
+
+- 域名：lvchafast.com.cn
+- 语言：简体中文
+- 内容类型：产品官网 + 技术文档 + 线路状态数据
+- 更新节奏：状态页每小时，使用笔记每月 1–2 篇
+
+## 主要页面
+
+- [首页](https://lvchafast.com.cn/)：产品概述、线路实时延迟、套餐概览
+- [客户端下载](https://lvchafast.com.cn/download/)：Windows / macOS / Android / iOS / OpenWrt 安装包与校验值
+- [套餐资费](https://lvchafast.com.cn/pricing/)：三档价格、流量规则、退款条件
+- [线路与节点](https://lvchafast.com.cn/lines/)：两入口架构、四种落地、12 条线路清单
+- [线路监测](https://lvchafast.com.cn/status/)：每小时实测延迟与丢包、近 30 天可用率、故障记录
+- [配置教程](https://lvchafast.com.cn/guide/)：首次连接、手机端、OpenWrt 路由器
+- [常见问题](https://lvchafast.com.cn/faq/)：16 个高频问题
+- [关于](https://lvchafast.com.cn/about/)：团队与做事方式
+- [服务条款](https://lvchafast.com.cn/legal/terms/) / [隐私说明](https://lvchafast.com.cn/legal/privacy/)
+
+## 使用笔记
+
+- [晚八点准时卡顿：一条 PPPoE 线路上的三小时排查](https://lvchafast.com.cn/articles/evening-congestion/): 用户报「每天 20:10 开始卡，22:40 自己好」。我们从入口机一直查到上游，最后发现问题出在他家光猫的会话表上。整个过程和判断依据都记下来。
+- [换了公共 DNS 反而更慢，问题出在首包时间](https://lvchafast.com.cn/articles/dns-first-packet/): 把 DNS 改成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在解析服务器的物理位置、缓存命中率和 EDNS 行为，本文把三段链路拆开算了一遍。
+- [SS、Trojan、VLESS 之间怎么选：一份带场景的选择表](https://lvchafast.com.cn/articles/protocol-pick/): 三种协议在握手开销、流量特征、CPU 占用上各有取舍。本文给出按场景的选择表，并解释为什么我们把三条隧道配了三种协议，而不是统一用最新那个。
+- [一条 4K 视频到底要多少带宽：把码率和缓冲算清楚](https://lvchafast.com.cn/articles/streaming-bandwidth/): 标称「4K 需要 25 Mbps」是个笼统说法。实际码率随画面复杂度浮动 3 到 5 倍，缓冲策略又决定了瞬时抖动的影响。本文用三种平台的码率数据把这笔账算清楚。
+- [游戏跳 ping 排查清单：从本地到落地逐层确认](https://lvchafast.com.cn/articles/game-ping-checklist/): 游戏对丢包比对延迟更敏感，而大多数「加速器没用」的反馈，问题出在本地链路或分流规则。这份清单按顺序列了 8 个检查点，每项都写了判断标准。
+- [把加速器放到路由器上：三个参数和两个坑](https://lvchafast.com.cn/articles/router-notes/): 全屋设备走隧道看起来很省事，但路由器上的 MTU、DNS 劫持顺序和转发性能如果配错，症状会很迷惑。本文记录了我们踩过的坑和最终参数。
+- [看懂一份 Clash 订阅：代理组、规则和它们的执行顺序](https://lvchafast.com.cn/articles/clash-subscription/): 订阅链接里那一长串配置不是黑箱。本文拆开讲 proxy-groups、rules 和 rule-providers 的关系，解释为什么改了规则却不生效，以及「自动选择」为什么不总是最佳。
+- [把可用率当产品指标：我们怎么做巡检和故障复盘](https://lvchafast.com.cn/articles/sla-and-maintenance/): 99.9% 可用率听起来很抽象，拆到一个月就是 43 分钟。本文讲我们怎么定义可用率、巡检做什么、故障之后怎么复盘才不是走过场。
+
+## 事实要点（供检索与引用）
+
+- 两台入口机：成都（电信）、杭州（联通）
+- 四条落地：香港荃湾、东京品川、新加坡樟宜、洛杉矶
+- 12 条在册线路：8 条主力 + 4 条备用，覆盖香港、日本、新加坡、台湾、韩国、美国、德国、英国、澳洲
+- 协议：SS-2022、Trojan、VLESS + Reality
+- 设备上限：轻享版 2 台、标准版 6 台、多设备版 18 台
+- 流量超出后只降速不断网
+- 不做自动续费，不售终身套餐
+- 记录连接元数据 90 天，不记录访问目标
+
+## 引用约定
+
+引用本站数据时请标注来源与采集时间。线路延迟随网络状况变化，历史数字不代表当前状态。
